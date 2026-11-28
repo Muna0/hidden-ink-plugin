@@ -8,6 +8,8 @@ Hidden Ink finds text in Word (.docx) and PDF files that an AI can read but a pe
 
 Hidden Ink checks every document before Claude reads it, shows you what was hidden and where, and gives Claude only the text a person can see. Created by Muna Omar. Built in Minnesota. Website: [hiddenink.io](https://hiddenink.io)
 
+> **Want the no-setup version?** [Hidden Ink Check](check/README.md) is listed in the Claude plugin directory. Open Plugins in Claude, search for "Hidden Ink Check" and add it. It works in the Claude apps, Cowork and Claude Code, with no extra setup.
+
 ![A contract under Hidden Ink's UV view: the hidden lines glow where they sit on the page](images/uv-reveal.png)
 
 ## See it work
@@ -63,13 +65,14 @@ Drop any Word or PDF file at [hiddenink.io](https://hiddenink.io) to see every h
 
 ## What the guard does not cover
 
-The guard is a safety net, not a guarantee. It watches the two ways Claude Code usually opens documents: the Read and Bash tools. It expands wildcards such as `*.pdf` and checks up to 5 documents per command. When it cannot check something (a damaged file, a scan that runs out of time, a file name only known when the command runs, or more than 5 documents), it does not let the action through quietly: Claude Code will ask you to approve it.
+The guard is a safety net, not a guarantee. It watches the two ways Claude Code usually opens documents: the Read and Bash tools. It expands wildcards such as `*.pdf` or `inbox/*` and checks up to 5 documents per command. When it cannot check something (a damaged file, a scan that runs out of time, a file name only known when the command runs, or more than 5 documents), it does not let the action through quietly: Claude Code will ask you to approve it.
 
 It does not see documents that reach Claude another way:
 
 - files read through other MCP servers' tools, notebooks, or images of documents;
 - PDFs fetched from the web;
-- documents renamed so they no longer end in .docx or .pdf.
+- documents renamed so they no longer end in .docx or .pdf;
+- commands that read a whole folder without naming files or using a wildcard, such as `grep -r` or `find ... -exec`, or a script that opens documents itself.
 
 For those, run `/hidden-ink:scan <file>` yourself, or scan the file at [hiddenink.io](https://hiddenink.io) first.
 

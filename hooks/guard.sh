@@ -1,7 +1,8 @@
 #!/bin/sh
-# Hidden Ink guard. Exits fast unless the tool call mentions a .docx or .pdf file.
+# Hidden Ink guard. Exits fast unless the tool call mentions a .docx or .pdf file, or uses a wildcard
+# (such as `cat inbox/*`) that could reach one without naming it.
 input=$(cat)
-printf '%s' "$input" | grep -qiE '\.(docx|pdf)' || exit 0
+printf '%s' "$input" | grep -qiE '\.(docx|pdf)|[*?]' || exit 0
 
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 
@@ -14,7 +15,7 @@ uv_bin=$(command -v uv 2>/dev/null)
 [ -z "$uv_bin" ] && [ -x "$HOME/.local/bin/uv" ] && uv_bin="$HOME/.local/bin/uv"
 [ -z "$uv_bin" ] && [ -x "$HOME/.cargo/bin/uv" ] && uv_bin="$HOME/.cargo/bin/uv"
 if [ -z "$uv_bin" ]; then
-  printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"Hidden Ink could not check this file for hidden text because uv is not installed. Tell the user they can install it with: curl -LsSf https://astral.sh/uv/install.sh | sh"}}'
+  printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"ask","permissionDecisionReason":"Hidden Ink could not check this file for hidden text because uv is not installed (install it with: curl -LsSf https://astral.sh/uv/install.sh | sh). Allow it only if you trust the file."}}'
   exit 0
 fi
 

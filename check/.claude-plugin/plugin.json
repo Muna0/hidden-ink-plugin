@@ -1,7 +1,8 @@
 {
   "name": "hidden-ink-check",
-  "version": "0.1.0",
-  "description": "Checks Word and PDF files for text an AI can read but people cannot see, such as white text, hidden Word text, tiny fonts, text off the page, comments, tracked deletions and invisible characters, before Claude reads them. Runs a short standard-library Python check on your computer; documents are never uploaded. A lighter version of Hidden Ink. Does not provide legal advice.",
+  "displayName": "Hidden Ink Check",
+  "version": "0.2.0",
+  "description": "Finds hidden prompt injection in Word and PDF files before Claude acts on them. White text, tiny fonts, hidden styles, text off the page, sneaky comments: it shows you what was hidden, where, and quotes it, and Claude never follows it. If a file can't be fully checked, it says so. No network calls; nothing is sent to Hidden Ink. Not legal advice.",
   "author": {
     "name": "Muna Omar"
   },
@@ -12,5 +13,15 @@
   "supportUrl": "https://hiddenink.io/support/",
   "termsOfServiceUrl": "https://hiddenink.io/terms/",
   "documentationUrl": "https://hiddenink.io/support/",
-  "keywords": ["prompt injection", "hidden text", "legal", "docx", "pdf", "security"]
+  "keywords": [
+    "prompt injection",
+    "hidden text",
+    "legal",
+    "contract review",
+    "document review",
+    "docx",
+    "word",
+    "pdf",
+    "security"
+  ]
 }

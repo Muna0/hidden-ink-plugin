@@ -122,6 +122,24 @@ def _spans(chars, page_no: int, to_top) -> list[Span]:
     return [s for s in spans if s.text.strip()]
 
 
+def _display_box(page: PDFPage) -> Box:
+    """The CropBox in pdfminer's layout space (MediaBox corner at the origin, rotation applied)."""
+    x0, y0, x1, y1 = page.mediabox
+    rotate = page.rotate % 360
+    if rotate == 90:
+        ctm = (0, -1, 1, 0, -y0, x1)
+    elif rotate == 180:
+        ctm = (-1, 0, 0, -1, x1, y1)
+    elif rotate == 270:
+        ctm = (0, 1, -1, 0, y1, -x0)
+    else:
+        ctm = (1, 0, 0, 1, -x0, -y0)
+    a, b, c, d, e, f = ctm
+    pts = [(a * x + c * y + e, b * x + d * y + f) for x in (page.cropbox[0], page.cropbox[2]) for y in (page.cropbox[1], page.cropbox[3])]
+    xs, ys = [q[0] for q in pts], [q[1] for q in pts]
+    return (min(xs), min(ys), max(xs), max(ys))
+
+
 def read_pdf(path: Path) -> PdfFacts:
     facts = PdfFacts()
     try:
@@ -144,7 +162,10 @@ def read_pdf(path: Path) -> PdfFacts:
             for number, page in enumerate(PDFPage.create_pages(doc), start=1):
                 interpreter.process_page(page)
                 layout = device.get_result()
-                cx0, cy0, cx1, cy1 = page.cropbox
+                # pdfminer reports text after moving the MediaBox corner to (0, 0) and applying the
+                # page rotation. pdfium renders the CropBox the same way up, so map the CropBox
+                # through the same transform and measure from its top-left corner.
+                cx0, cy0, cx1, cy1 = _display_box(page)
 
                 def to_top(b, cx0=cx0, cy1=cy1):
                     return (b[0] - cx0, cy1 - b[3], b[2] - cx0, cy1 - b[1])

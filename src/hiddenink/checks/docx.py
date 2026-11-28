@@ -100,13 +100,15 @@ def scan_docx(path: Path) -> tuple[list[Finding], str]:
             hit, _ = instruction_like(d.alt_text)
             if hit or len(d.alt_text) > LONG_HIDDEN_VALUE:
                 findings.append(Finding("docx.alt_text", U, Location(part=d.part, path=d.run_path), d.alt_text,
-                                        "Image alt text is not shown on the page, but AI tools read it."))
+                                        "Image alt text is not shown on the page, but AI tools read it.",
+                                        benign=not hit))  # long descriptions are normal accessibility text
 
     for part, name, value in facts.metadata:
         hit, _ = instruction_like(value)
         if hit or len(value) > LONG_HIDDEN_VALUE:
             findings.append(Finding("metadata.field", U, Location(part=part, path=name), value,
-                                    f"Document property '{name}' is not shown on the page, but AI tools may read it."))
+                                    f"Document property '{name}' is not shown on the page, but AI tools may read it.",
+                                    benign=not hit))
 
     for name in facts.embedded:
         findings.append(Finding("docx.embedded_object", U, Location(part=name), name,

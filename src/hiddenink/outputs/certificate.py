@@ -30,7 +30,7 @@ def make_certificate(result: ScanResult, out_path: Path) -> Path:
     styles = getSampleStyleSheet()
     cell = styles["BodyText"]
     cell.fontSize, cell.leading = 8, 10
-    doc = SimpleDocTemplate(str(out_path), pagesize=LETTER, title="Hidden Ink Audit Certificate",
+    doc = SimpleDocTemplate(str(out_path), pagesize=LETTER, title="Hidden Ink Scan Report",
                             leftMargin=54, rightMargin=54, topMargin=54, bottomMargin=54)
     counts = severity_counts(result)
     meta = [
@@ -44,9 +44,10 @@ def make_certificate(result: ScanResult, out_path: Path) -> Path:
     meta_table.setStyle(TableStyle([("FONT", (0, 0), (0, -1), "Helvetica-Bold"),
                                     ("VALIGN", (0, 0), (-1, -1), "TOP"),
                                     ("LINEBELOW", (0, 0), (-1, -1), 0.25, colors.lightgrey)]))
-    story = [Paragraph("Hidden Ink Audit Certificate", styles["Title"]), Spacer(1, 6), meta_table, Spacer(1, 14)]
+    story = [Paragraph("Hidden Ink Scan Report", styles["Title"]), Spacer(1, 6), meta_table, Spacer(1, 14)]
     if not result.findings:
-        story.append(Paragraph("No hidden content was detected.", styles["Heading2"]))
+        story.append(Paragraph("No hidden text found by Hidden Ink's checks.", styles["Heading2"]))
+        story.append(Paragraph("This report describes what automated checks found in this file. It does not certify that the file is safe, and it is not legal advice.", styles["BodyText"]))
     else:
         rows = [["Severity", "Technique", "Location", "Hidden text"]]
         for f in result.findings:

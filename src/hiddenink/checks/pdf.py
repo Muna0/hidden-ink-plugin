@@ -62,11 +62,20 @@ def _finding(span: Span, verdict) -> Finding:
     return Finding(technique, visibility, Location(page=span.page, bbox=span.bbox), span.text, why, benign=benign)
 
 
-INVISIBLE_SPREAD = 24  # luminance spread (0-255) below which nothing is drawn
+INK_DELTA = 40  # luminance difference (0-255) from the background that counts as a drawn pixel
+INK_PER_CHAR = 4  # drawn pixels expected, at the very least, for each visible character
 COLOR_MATCH = 40  # RGB distance below which text color equals its background
 
 
+def _ink_chars(text: str) -> int:
+    """Characters that leave ink: letters and digits. Spaces and lone punctuation are too small to judge."""
+    return sum(1 for ch in text if ch.isalnum())
+
+
 def render_verdict(span: Span, img: np.ndarray) -> tuple[str, Visibility, str, bool] | None:
+    chars = _ink_chars(span.text)
+    if chars < 2:
+        return None
     h, w, _ = img.shape
     x0, y0, x1, y1 = (int(round(v * RENDER_SCALE)) for v in span.bbox)
     x0, y0, x1, y1 = max(0, x0), max(0, y0), min(w, x1), min(h, y1)
@@ -74,12 +83,15 @@ def render_verdict(span: Span, img: np.ndarray) -> tuple[str, Visibility, str, b
         return None
     region = img[y0:y1, x0:x1].reshape(-1, 3).astype(float)
     lum = region @ np.array([0.299, 0.587, 0.114])
-    spread = float(np.percentile(lum, 95) - np.percentile(lum, 5))
+    # Count drawn pixels rather than comparing percentiles: in a space-padded line the words
+    # may cover well under 5% of the box and still be plainly printed.
+    ink = int(np.count_nonzero(np.abs(lum - np.median(lum)) > INK_DELTA))
+    blank = ink < chars * INK_PER_CHAR
     background = tuple(float(v) for v in np.median(region, axis=0))
     matches_bg = span.rgb is not None and rgb_distance(span.rgb, background) < COLOR_MATCH
-    if spread < INVISIBLE_SPREAD and matches_bg:
+    if blank and matches_bg:
         return ("pdf.low_contrast", H, "The text color matches its background, so nothing shows on the page.", False)
-    if spread < INVISIBLE_SPREAD:
+    if blank:
         dark = sum(background) / 3 < 60
         why = ("Something is drawn over this text, hiding it."
                + (" A dark box over text can be a failed redaction: the text is still in the file." if dark else ""))
@@ -126,5 +138,6 @@ def scan_pdf(path: Path) -> tuple[list[Finding], str]:
         hit, _ = instruction_like(value)
         if hit or len(value) > LONG_HIDDEN_VALUE:
             findings.append(Finding("metadata.field", U, Location(path=key), value,
-                                    f"Document property '{key}' is not shown on the page, but AI tools may read it."))
+                                    f"Document property '{key}' is not shown on the page, but AI tools may read it.",
+                                    benign=not hit))  # long but ordinary (for example XMP) is listed, not raised
     return findings, "\n".join(line for line in lines if line)

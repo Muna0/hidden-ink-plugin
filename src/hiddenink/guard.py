@@ -23,6 +23,8 @@ _PATH_RE = re.compile(
     rf'"([^"]+{_EXT})"|\'([^\']+{_EXT})\'|((?:[^\s"\'`;|&<>()=\\]|\\.)+{_EXT})(?![\w.])', re.IGNORECASE)
 _CD_RE = re.compile(r'(?:^|[;&|(]\s*)cd\s+(?:"([^"]+)"|\'([^\']+)\'|((?:[^\s;&|()\\]|\\.)+))')
 _SUFFIXES = (".docx", ".pdf")
+_QUOTED_RE = re.compile(r'"(?:\\.|[^"\\])*"|\'[^\']*\'')
+_WILDCARD_RE = re.compile(r'(?:[^\s"\'`;|&<>()=\\]|\\.)*[*?](?:[^\s"\'`;|&<>()=\\]|\\.)*')
 
 
 def _now() -> float:
@@ -66,7 +68,12 @@ def _mentions(tool_name: str, tool_input: dict) -> tuple[str, list[str]]:
         return "", [raw] if raw.lower().endswith(_SUFFIXES) else []
     if tool_name == "Bash":
         command = str(tool_input.get("command", ""))
-        return command, [m.group(1) or m.group(2) or _unescape(m.group(3)) for m in _PATH_RE.finditer(command)]
+        named = [m.group(1) or m.group(2) or _unescape(m.group(3)) for m in _PATH_RE.finditer(command)]
+        # Unquoted wildcards such as `cat inbox/*` reach documents without ever naming the extension.
+        # Quoted text is left alone: the shell does not expand it.
+        bare = _QUOTED_RE.sub(" ", command)
+        wild = [_unescape(m.group(0)) for m in _WILDCARD_RE.finditer(bare) if not m.group(0).lower().endswith(_SUFFIXES)]
+        return command, named + wild
     return "", []
 
 
@@ -81,7 +88,7 @@ def _collect(tool_name: str, tool_input: dict, cwd: str) -> tuple[list[Path], li
             unresolved.append(f"{r} (the name is only known when the command runs)")
             continue
         for p in _resolve(r, bases):
-            if p not in found:
+            if p.suffix.lower() in _SUFFIXES and p not in found:
                 found.append(p)
     if tool_name == "Bash" and ("`" in command or "$(" in command) and re.search(_EXT, command, re.IGNORECASE):
         unresolved.append("a document named by a command that runs inside this one")

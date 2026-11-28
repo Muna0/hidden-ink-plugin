@@ -8,7 +8,7 @@ Hidden Ink finds text in Word (.docx) and PDF files that an AI can read but a pe
 
 Hidden Ink checks every document before Claude reads it, shows you what was hidden and where, and gives Claude only the text a person can see. Created by Muna Omar. Built in Minnesota. Website: [hiddenink.io](https://hiddenink.io)
 
-> **Want the no-setup version?** [Hidden Ink Check](check/README.md) is listed in the Claude plugin directory. Open Plugins in Claude, search for "Hidden Ink Check" and add it. It works in the Claude apps, Cowork and Claude Code, with no extra setup.
+> **Want the no-setup version?** [Hidden Ink Check](check/README.md) is listed in the Claude plugin directory: [add it from its listing](https://claude.ai/plugins/id/541dec7e-4ee9-4b7d-9f20-eed44ab18d7b%40anthropic-plugin-directory). It works in the Claude apps, Cowork and Claude Code, with no extra setup.
 
 ![A contract under Hidden Ink's UV view: the hidden lines glow where they sit on the page](images/uv-reveal.png)
 

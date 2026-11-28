@@ -4,7 +4,8 @@
   "version": "0.2.0",
   "description": "Finds hidden prompt injection in Word and PDF files before Claude acts on them. White text, tiny fonts, hidden styles, text off the page, sneaky comments: it shows you what was hidden, where, and quotes it, and Claude never follows it. If a file can't be fully checked, it says so. No network calls; nothing is sent to Hidden Ink. Not legal advice.",
   "author": {
-    "name": "Muna Omar"
+    "name": "Muna Omar",
+    "url": "https://hiddenink.io"
   },
   "license": "PolyForm-Shield-1.0.0",
   "homepage": "https://hiddenink.io",

@@ -10,6 +10,8 @@ Before Claude reads a Word or PDF file, this skill has Claude run a short check 
 
 *How hidden text works: a line a reader cannot see is still in the file, and an AI reads it. From the Hidden Ink launch film.*
 
+**[Add Hidden Ink Check in Claude](https://claude.ai/plugins/id/541dec7e-4ee9-4b7d-9f20-eed44ab18d7b%40anthropic-plugin-directory)**
+
 ## Try it in one minute
 
 There is nothing to set up. Once the plugin is added:
@@ -82,7 +84,7 @@ This is a lighter version of Hidden Ink. It does not read text inside images or 
 
 ## Install
 
-**From the Claude plugin directory:** open Plugins in Claude, search for "Hidden Ink Check" and add it. It then works in the Claude apps, Cowork and Claude Code.
+**From the Claude plugin directory:** [open Hidden Ink Check in the directory](https://claude.ai/plugins/id/541dec7e-4ee9-4b7d-9f20-eed44ab18d7b%40anthropic-plugin-directory) and select **Add**, or open Plugins in Claude and search for "Hidden Ink Check". It then works in the Claude apps, Cowork and Claude Code.
 
 **From GitHub, in Claude Code:**
 

@@ -69,11 +69,11 @@ On 400 real documents (state grant contracts, manuals, receipts, Word and PDF fi
 
 ## What runs, and where
 
-- The skill contains one Python script, `skills/hidden-ink-check/scripts/hidden_ink_check.py`, so you can read every line.
-- Claude runs that file as shipped with Python 3; it does not retype it.
+- The skill's Python script is kept in plain view in `skills/hidden-ink-check/checker.md`, so you can read every line. Claude copies it to a temporary file and runs it.
+- Claude copies it with a one-line command and runs it with Python 3; it does not retype it.
 - **In Claude Code,** the script runs on your computer, and Claude Code asks your permission first.
 - **In the Claude apps that support skills,** Claude runs the script in its own sandbox on the file you gave it.
-- It uses only the Python standard library. It reads the file you are checking, makes no network calls, writes nothing and installs nothing.
+- It uses only the Python standard library. It reads the file you are checking, makes no network calls and installs nothing. The only file it writes is that temporary copy of the script.
 - Nothing is sent to Hidden Ink.
 
 ## Limits

@@ -1,3 +1,10 @@
+# Hidden Ink Check script
+
+This is the Python script that Hidden Ink Check runs. It uses only the Python standard library, reads the one file it is given, makes no network calls and writes nothing except the copy of itself described in SKILL.md.
+
+To run it, save the code block below as a `.py` file and run it with Python 3 on a Word or PDF file. SKILL.md gives the exact commands.
+
+```python
 """Hidden Ink Check: find text in .docx and .pdf files that an AI can read but a person cannot see.
 
 Standard library only. Reads the file, makes no network calls, writes nothing.
@@ -831,3 +838,4 @@ def main(argv):
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv))
+```

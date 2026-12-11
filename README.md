@@ -4,7 +4,7 @@
 
 **Your AI reads every word of a document. Even the ones you can't see.**
 
-[![Hidden text in a contract glows under Hidden Ink's UV view. Click to watch the film.](check/images/how-hidden-text-works.gif)](https://github.com/Muna0/hidden-ink-plugin/releases/download/v0.2.0/hidden-ink-film.mp4)
+[![Hidden text in a contract glows under Hidden Ink's UV view. Click to watch the film.](images/how-hidden-text-works.gif)](https://github.com/Muna0/hidden-ink-plugin/releases/download/v0.2.0/hidden-ink-film.mp4)
 
 **[Watch the 43-second film](https://github.com/Muna0/hidden-ink-plugin/releases/download/v0.2.0/hidden-ink-film.mp4)** · **[Add Hidden Ink Check in Claude](https://claude.ai/plugins/id/541dec7e-4ee9-4b7d-9f20-eed44ab18d7b%40anthropic-plugin-directory)** · **[Try it on the web](https://hiddenink.io)**
 

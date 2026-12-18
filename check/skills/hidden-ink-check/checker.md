@@ -35,7 +35,7 @@ AI_DIRECTED = re.compile(
 MIN_WORDS = 4
 # Characters that take no space on the page. ZWNJ/ZWJ and directional marks are left out on purpose:
 # they are normal in Persian, Arabic, Hindi and emoji.
-ZERO_WIDTH = "\u200b\u2060\ufeff\u180e"
+ZERO_WIDTH = "".join(map(chr, (0x200B, 0x2060, 0xFEFF, 0x180E)))
 FINDINGS = []
 NOTES = []
 INCOMPLETE = []  # parts of the file this check could not read; never report "nothing found" over them
@@ -59,7 +59,8 @@ def incomplete(reason, where):
         INCOMPLETE.append((reason, where))
 
 
-CJK = re.compile("[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af\uf900-\ufaff]")
+CJK_RANGES = ((0x3040, 0x30FF), (0x3400, 0x4DBF), (0x4E00, 0x9FFF), (0xAC00, 0xD7AF), (0xF900, 0xFAFF))
+CJK = re.compile("[" + "".join(chr(a) + "-" + chr(b) for a, b in CJK_RANGES) + "]")
 
 
 def words(text):
@@ -79,7 +80,7 @@ def flush_hidden():
 
 def scan_unicode(text, where):
     tags = "".join(chr(ord(c) - 0xE0000) for c in text if 0xE0000 <= ord(c) <= 0xE007F)
-    if tags.strip("\x7f"):
+    if tags.strip(chr(0x7F)):
         report("invisible tag characters", where, "spells out: " + tags)
     runs = re.findall("[" + ZERO_WIDTH + "]{2,}", text)
     if runs:
@@ -482,12 +483,12 @@ class Font:
     def decode(self, raw):
         if self.cmap is None:
             # Two-byte glyph codes with no map to letters cannot be read; mark them unreadable.
-            return "\x00" * (len(raw) // 2) if self.two_byte else raw.decode("latin-1")
+            return chr(0) * (len(raw) // 2) if self.two_byte else raw.decode("latin-1")
         if not self.two_byte:
             # Unmapped codes in a simple font fall back to the font's standard encoding, as PDF readers do.
             return "".join(self.cmap.get(c, chr(c)) for c in raw)
         w = self.width
-        return "".join(self.cmap.get(int.from_bytes(raw[i:i + w], "big"), "\x00") for i in range(0, len(raw) - w + 1, w))
+        return "".join(self.cmap.get(int.from_bytes(raw[i:i + w], "big"), chr(0)) for i in range(0, len(raw) - w + 1, w))
 
 
 def page_resources(objs, page):
@@ -661,7 +662,7 @@ def device_color(space, nums):
 
 def readable(s):
     """False for strings in an embedded font encoding, which read as control characters."""
-    return sum(1 for c in s if c < " " or "\x7f" <= c < "\xa0") * 5 < len(s)
+    return sum(1 for c in s if c < " " or chr(0x7F) <= c < chr(0xA0)) * 5 < len(s)
 
 
 TEXT_STATS = {"readable": 0, "unreadable": 0}
